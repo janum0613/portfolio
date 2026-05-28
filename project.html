@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Case Study — Priya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@300;400;500;700;800;900&family=Playfair+Display:ital,wght@1,400;1,700&display=swap" rel="stylesheet">
+  <style>
+    /* ── Shared vars (same as main site) ─── */
+    :root {
+      --pink:  #e91e8c;
+      --blue:  #2196f3;
+      --yellow:#f5c518;
+      --tr:    0.3s cubic-bezier(0.4,0,0.2,1);
+    }
+    [data-theme="light"] {
+      --bg:     #ffffff; --bg2: #f8f7f5; --bg3: #f0eeeb;
+      --text:   #111111; --sub: #666666; --muted: #aaaaaa;
+      --border: #e8e6e3; --card: #ffffff;
+      --sh: 0 2px 20px rgba(0,0,0,0.07);
+      --sh2: 0 12px 40px rgba(0,0,0,0.12);
+    }
+    [data-theme="dark"] {
+      --bg:     #0f0f0f; --bg2: #161616; --bg3: #1e1e1e;
+      --text:   #f0f0e8; --sub: #888880; --muted: #444440;
+      --border: #2a2a2a; --card: #161616;
+      --sh: 0 2px 20px rgba(0,0,0,0.4);
+      --sh2: 0 12px 40px rgba(0,0,0,0.55);
+    }
+
+    /* ── Reset ─────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Cabinet Grotesk', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      transition: background .5s, color .4s;
+    }
+    a { text-decoration: none; color: inherit; }
+    button { cursor: pointer; font-family: inherit; background: none; border: none; }
+
+    /* ── Cursor ─────────────────────────────── */
+    .cursor { width:36px;height:36px;border:1.5px solid var(--text);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s,background .2s;mix-blend-mode:difference; }
+    .cursor.hov { width:54px;height:54px;background:var(--text); }
+    .cursor-dot { width:5px;height:5px;background:var(--text);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;transform:translate(-50%,-50%); }
+
+    /* ── Navbar ─────────────────────────────── */
+    .nav {
+      position: fixed; top:0; left:0; right:0; z-index:100;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      height: 68px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px;
+      transition: background .4s;
+    }
+    .nav-brand { font-family:'Clash Display',sans-serif; font-size:1.5rem; font-weight:700; letter-spacing:-0.03em; }
+    .nav-brand span { color: var(--pink); }
+    .nav-right { display:flex; align-items:center; gap:12px; }
+    .back-btn {
+      display:flex; align-items:center; gap:8px;
+      font-size:.87rem; font-weight:600; color:var(--sub);
+      padding:8px 18px; border:1.5px solid var(--border); border-radius:100px;
+      transition: all var(--tr);
+    }
+    .back-btn:hover { border-color:var(--text); color:var(--text); }
+    .back-btn svg { width:14px; height:14px; }
+    .theme-btn {
+      width:38px;height:38px;border-radius:50%;border:1px solid var(--border);
+      display:flex;align-items:center;justify-content:center;
+      font-size:.95rem;color:var(--sub);transition:all var(--tr);
+    }
+    .theme-btn:hover { border-color:var(--pink); color:var(--pink); }
+
+    /* ── Page transition overlay ────────────── */
+    .page-cover {
+      position: fixed; inset:0; z-index:1000;
+      background: var(--pink);
+      transform: scaleX(1);
+      transform-origin: left;
+      transition: transform .6s cubic-bezier(0.77,0,0.175,1);
+    }
+    .page-cover.gone { transform: scaleX(0); transform-origin: right; }
+
+    /* ── Hero ───────────────────────────────── */
+    .cs-hero {
+      min-height: 60vh;
+      padding: 140px 0 80px;
+      display: flex; align-items: flex-end;
+      position: relative; overflow: hidden;
+    }
+    .cs-hero-bg {
+      position:absolute; inset:0; z-index:0;
+      transition: background .5s;
+    }
+    .cs-hero-bg::after {
+      content:''; position:absolute; inset:0;
+      background: linear-gradient(to bottom, transparent 40%, var(--bg) 100%);
+    }
+    .container { max-width:1160px; margin:0 auto; padding:0 40px; }
+    .cs-hero .container { position:relative; z-index:1; }
+
+    .cs-tag {
+      display:inline-flex; align-items:center; gap:8px;
+      font-size:.72rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase;
+      padding:6px 14px; border-radius:100px; margin-bottom:24px;
+    }
+    .cs-title {
+      font-family:'Clash Display',sans-serif;
+      font-size: clamp(2.8rem, 6vw, 5.5rem);
+      font-weight:700; letter-spacing:-.03em; line-height:1.05;
+      color:var(--text); margin-bottom:24px;
+    }
+    .cs-title em { font-style:italic; font-family:'Playfair Display',serif; color:var(--pink); }
+    .cs-subtitle { font-size:1.1rem; color:var(--sub); max-width:600px; line-height:1.7; margin-bottom:40px; }
+
+    .cs-meta-row {
+      display:flex; gap:32px; flex-wrap:wrap;
+      padding-top:32px; border-top:1px solid var(--border);
+    }
+    .cs-meta-item { display:flex; flex-direction:column; gap:4px; }
+    .cs-meta-label { font-size:.68rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+    .cs-meta-val { font-size:.95rem; font-weight:600; color:var(--text); }
+
+    /* ── Sections ───────────────────────────── */
+    .cs-section { padding: 80px 0; }
+    .cs-section + .cs-section { border-top: 1px solid var(--border); }
+    .alt-bg { background: var(--bg2); }
+
+    .cs-section-label {
+      font-size:.72rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+      color:var(--pink); margin-bottom:12px; display:block;
+    }
+    .cs-section-title {
+      font-family:'Clash Display',sans-serif;
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      font-weight:700; letter-spacing:-.03em; color:var(--text);
+      margin-bottom:24px; line-height:1.1;
+    }
+    .cs-body {
+      font-size:1rem; color:var(--sub); line-height:1.8; max-width:680px;
+    }
+    .cs-body + .cs-body { margin-top:16px; }
+
+    /* ── Two-col layout ─────────────────────── */
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:start; }
+    .three-col { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+
+    /* ── Mockup frame ───────────────────────── */
+    .mockup-frame {
+      border-radius:20px; overflow:hidden;
+      box-shadow: var(--sh2);
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      aspect-ratio: 16/10;
+      display:flex; align-items:center; justify-content:center;
+      transition: transform var(--tr), box-shadow var(--tr);
+    }
+    .mockup-frame:hover { transform:translateY(-6px) scale(1.01); box-shadow: 0 24px 64px rgba(0,0,0,0.18); }
+    .mockup-frame svg { width:60%; height:60%; opacity:.4; }
+
+    .mockup-mobile {
+      border-radius:28px;
+      box-shadow: var(--sh2);
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      aspect-ratio: 9/18;
+      display:flex;align-items:center;justify-content:center;
+      max-width:200px;
+    }
+
+    /* ── Stat cards ─────────────────────────── */
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius:16px; padding:28px 24px;
+      text-align:center;
+      box-shadow: var(--sh);
+      transition: all var(--tr);
+    }
+    .stat-card:hover { border-color:var(--pink); transform:translateY(-4px); box-shadow:var(--sh2); }
+    .stat-big {
+      font-family:'Clash Display',sans-serif; font-size:2.8rem; font-weight:700;
+      color:var(--pink); line-height:1; display:block;
+    }
+    .stat-label { font-size:.8rem; color:var(--muted); font-weight:600; margin-top:6px; display:block; }
+
+    /* ── Process steps ──────────────────────── */
+    .process-list { display:flex; flex-direction:column; gap:0; }
+    .process-item {
+      display:grid; grid-template-columns:48px 1fr;
+      gap:24px; padding:28px 0;
+      border-bottom: 1px solid var(--border);
+      transition: padding-left var(--tr);
+    }
+    .process-item:hover { padding-left:12px; }
+    .process-item:first-child { border-top: 1px solid var(--border); }
+    .p-num {
+      font-family:'Clash Display',sans-serif; font-size:2rem; font-weight:700;
+      color:var(--pink); opacity:.3; line-height:1; padding-top:4px;
+    }
+    .process-item:hover .p-num { opacity:1; }
+    .p-title { font-family:'Clash Display',sans-serif; font-size:1.15rem; font-weight:600; color:var(--text); margin-bottom:8px; }
+    .p-body { font-size:.9rem; color:var(--sub); line-height:1.7; }
+
+    /* ── Insight chips ──────────────────────── */
+    .insight-grid { display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
+    .insight-chip {
+      display:flex; align-items:center; gap:8px;
+      padding:10px 18px;
+      background:var(--card); border:1px solid var(--border);
+      border-radius:100px; font-size:.85rem; font-weight:500; color:var(--sub);
+      box-shadow:var(--sh); transition:all var(--tr);
+    }
+    .insight-chip:hover { border-color:var(--pink); color:var(--text); transform:translateY(-2px); }
+    .insight-chip .dot { width:8px;height:8px;border-radius:50%;background:var(--pink);flex-shrink:0; }
+
+    /* ── Quote block ────────────────────────── */
+    .quote-block {
+      background: var(--bg2);
+      border-left: 4px solid var(--pink);
+      border-radius: 0 16px 16px 0;
+      padding: 28px 32px;
+      margin: 32px 0;
+    }
+    .quote-text { font-family:'Playfair Display',serif; font-style:italic; font-size:1.2rem; color:var(--text); line-height:1.6; margin-bottom:12px; }
+    .quote-author { font-size:.8rem; font-weight:700; letter-spacing:.06em; color:var(--muted); text-transform:uppercase; }
+
+    /* ── Colour palette ─────────────────────── */
+    .palette-row { display:flex; gap:12px; flex-wrap:wrap; margin-top:24px; }
+    .swatch {
+      width:64px;height:64px;border-radius:12px;
+      display:flex;align-items:flex-end;padding-bottom:6px;justify-content:center;
+      box-shadow:var(--sh); transition:transform var(--tr);
+    }
+    .swatch:hover { transform:scale(1.12); }
+    .swatch span { font-size:.58rem; font-weight:700; letter-spacing:.04em; color:rgba(255,255,255,.8); }
+
+    /* ── Tags ───────────────────────────────── */
+    .tag-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+    .tag {
+      font-size:.72rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+      padding:5px 12px; border-radius:100px;
+      background:rgba(233,30,140,.08); color:var(--pink);
+      border:1px solid rgba(233,30,140,.18);
+    }
+
+    /* ── Next project ───────────────────────── */
+    .next-section {
+      padding:80px 0;
+      background: linear-gradient(135deg, var(--bg2) 0%, var(--bg) 100%);
+      text-align:center;
+    }
+    .next-label { font-size:.72rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:16px; }
+    .next-title { font-family:'Clash Display',sans-serif; font-size:clamp(2rem,5vw,3.5rem); font-weight:700; letter-spacing:-.03em; margin-bottom:32px; }
+    .next-btn {
+      display:inline-flex;align-items:center;gap:10px;
+      padding:16px 36px; background:var(--text); color:var(--bg);
+      font-family:'Clash Display',sans-serif; font-size:1rem; font-weight:600;
+      border-radius:100px; transition:all var(--tr);
+    }
+    .next-btn:hover { opacity:.8; transform:translateY(-2px); }
+
+    /* ── Fade-in utility ─────────────────────── */
+    .fade { opacity:0; transform:translateY(28px); transition:opacity .7s ease, transform .7s ease; }
+    .fade.in { opacity:1; transform:translateY(0); }
+
+    /* ── Responsive ─────────────────────────── */
+    @media(max-width:768px) {
+      .two-col { grid-template-columns:1fr; gap:40px; }
+      .three-col { grid-template-columns:1fr 1fr; }
+      .container { padding:0 20px; }
+      .nav { padding:0 20px; }
+      .cs-hero { padding:120px 0 60px; }
+      body { cursor:auto; }
+      .cursor,.cursor-dot { display:none; }
+    }
+    @media(max-width:480px) {
+      .three-col { grid-template-columns:1fr; }
+      .cs-meta-row { gap:20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-dot" id="cursorDot"></div>
+
+  <!-- Page-enter cover -->
+  <div class="page-cover" id="pageCover"></div>
+
+  <!-- NAVBAR -->
+  <nav class="nav">
+    <a href="index.html" class="nav-brand">Priya<span>.</span></a>
+    <div class="nav-right">
+      <button class="theme-btn" id="themeToggle">
+        <span id="thIcon">☀</span>
+      </button>
+      <a href="index.html#work" class="back-btn" id="backBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 5l-7 7 7 7"/>
+        </svg>
+        Back to Work
+      </a>
+    </div>
+  </nav>
+
+  <!-- CONTENT — rendered by JS -->
+  <main id="main"></main>
+
+  <script>
+  /* ────────────────────────────────────────────
+     PROJECT DATA
+  ──────────────────────────────────────────── */
+  const PROJECTS = {
+    'finance-app': {
+      title: 'Finance App Redesign',
+      titleItalic: 'Redesign',
+      subtitle: 'End-to-end UX redesign of a fintech mobile app — research, wireframes, prototyping & validation that improved task completion by 42%.',
+      tag: 'UX Design',
+      tagColor: '#9b59b6',
+      year: '2024',
+      role: 'Lead UX Designer',
+      duration: '12 Weeks',
+      platform: 'iOS & Android',
+      tools: ['Figma', 'Maze', 'Lottie', 'FigJam'],
+      heroBg: 'linear-gradient(135deg, #f3e5ff 0%, #d7b8ff 50%, #b08fff 100%)',
+      heroSvgColor: '#9b59b6',
+      overview: 'FinTrack, a mobile banking app with 2M+ users, faced a 38% drop-off on key flows — onboarding, transfers, and bill payments. Users described the app as "confusing" and "outdated". My challenge was to redesign the core experience from the ground up, guided by data and empathy.',
+      overview2: 'I led the full UX process — from stakeholder interviews to usability testing — producing a system that reduced task time by 35% and increased satisfaction scores from 3.1 to 4.6/5.',
+      challenge: 'The existing app had 7 levels of navigation depth for a simple bank transfer. Key actions were buried under inconsistent menus. First-time users abandoned onboarding at 52%. The design lacked a coherent system — each feature felt designed in isolation.',
+      process: [
+        { n:'01', title:'Discovery & Research', body:'Conducted 18 contextual interviews, 200-user survey, and heuristic evaluation of the existing app. Mapped 3 core user journeys to identify friction points and drop-off moments.' },
+        { n:'02', title:'Define & Synthesise', body:'Created affinity maps, journey maps, and a prioritisation matrix. Defined 4 key user personas. Established design principles: Speed, Clarity, Trust, and Delight.' },
+        { n:'03', title:'Ideation & IA', body:'Ran 2 design sprints with the product team. Restructured information architecture from 7 levels to 3. Mapped every flow to reduce cognitive load.' },
+        { n:'04', title:'Design & Prototype', body:'Created 200+ wireframes, a full design system (120 components), and high-fidelity interactive prototypes for iOS and Android in Figma.' },
+        { n:'05', title:'Test & Iterate', body:'3 rounds of moderated usability testing with 8 users each. A/B tested key screens via Maze. Iterated on navigation, copy, and micro-interactions.' },
+      ],
+      insights: [
+        'Users want quick access to last 3 transactions on home',
+        'Transfer confirmation felt uncertain — added progress indicator',
+        'Biometric login removed 3 steps from daily use',
+        'Dark mode was top feature request (added in v2)',
+        'One-tap bill pay reduced task time by 48%',
+        'Colour-coded categories improved budget clarity',
+      ],
+      stats: [
+        { num: '42%', label: 'Task Completion Rate ↑' },
+        { num: '3.1→4.6', label: 'App Store Rating' },
+        { num: '35%', label: 'Task Time Reduced' },
+        { num: '52%→18%', label: 'Onboarding Drop-off' },
+      ],
+      quote: { text: '"Priya\'s research transformed how we understood our users. The redesign felt like a completely new product — but one our users already knew how to use."', author: 'Product Manager, FinTrack' },
+      palette: ['#6C2BD9','#9B59B6','#C39BD3','#F4ECF7','#1C1833'],
+      deliverables: ['UX Research Report', 'User Personas', 'Journey Maps', 'IA Diagram', 'Wireframes', 'Design System', 'Prototype', 'Usability Report'],
+      nextId: 'health-wellness',
+      nextTitle: 'Health & Wellness Platform',
+    },
+
+    'health-wellness': {
+      title: 'Health & Wellness Platform',
+      titleItalic: 'Platform',
+      subtitle: 'A complete UI design system and component library for a wellness SaaS — 60+ components, 3 colour themes, built for scale.',
+      tag: 'UI Design',
+      tagColor: '#e91e8c',
+      year: '2024',
+      role: 'UI Designer & Design Systems',
+      duration: '16 Weeks',
+      platform: 'Web & Mobile',
+      tools: ['Figma', 'Storybook', 'Zeroheight', 'Notion'],
+      heroBg: 'linear-gradient(135deg, #fce4ec 0%, #f48fb1 50%, #e91e8c 100%)',
+      heroSvgColor: '#e91e8c',
+      overview: 'WellSpace needed a scalable design system to unify 5 separate product teams working across web, iOS, and Android. The existing UI was inconsistent — 14 different button styles, 6 nav patterns, and no shared token system.',
+      overview2: 'I designed and documented a complete design system from scratch: tokens, foundations, 60+ components, usage guidelines, and a Storybook integration — reducing design-to-dev handoff time by 60%.',
+      challenge: 'With 5 teams shipping independently, the product had grown into a patchwork of styles. New engineers took 3+ days to understand the UI conventions. Designers rebuilt the same components repeatedly. A single source of truth was urgently needed.',
+      process: [
+        { n:'01', title:'Audit & Inventory', body:'Catalogued every unique component across all products. Found 127 button variants, 43 form states, and 28 card styles — all inconsistent. Created a rationalised component inventory.' },
+        { n:'02', title:'Token Foundation', body:'Defined the full design token hierarchy: primitives → semantic → component tokens. Built for light mode, dark mode, and a high-contrast accessible theme.' },
+        { n:'03', title:'Component Design', body:'Designed 60+ components from atoms to organisms. Each component has 5+ states, responsive variants, and accessibility annotations. All built with auto-layout.' },
+        { n:'04', title:'Documentation', body:'Wrote usage guidelines, dos and don\'ts, and code snippets for every component in Zeroheight. Created 8 page templates using the system.' },
+        { n:'05', title:'Adoption & Rollout', body:'Ran 4 workshops with dev teams. Created migration guides. Embedded in Storybook. Ongoing design reviews to maintain system integrity.' },
+      ],
+      insights: [
+        '14 button variants → 4 core variants with states',
+        'Dark mode tokens designed in parallel from day 1',
+        'Auto-layout enabled 90% of components to be responsive',
+        'Colour tokens cut theme-switching from days to hours',
+        'Accessibility annotations reduced QA cycles by 40%',
+        'Shared vocabulary eliminated miscomms in handoffs',
+      ],
+      stats: [
+        { num: '60+', label: 'Components Built' },
+        { num: '3', label: 'Colour Themes' },
+        { num: '60%', label: 'Handoff Time Reduced' },
+        { num: '5', label: 'Teams Aligned' },
+      ],
+      quote: { text: '"Having a design system that actually scales saved us months of rework. Every new feature now ships 3x faster because the foundations are solid."', author: 'Head of Design, WellSpace' },
+      palette: ['#E91E8C','#F48FB1','#FCE4EC','#311B29','#FF6EB4'],
+      deliverables: ['Component Audit', 'Design Tokens', 'Component Library', 'Zeroheight Docs', 'Storybook Integration', 'Page Templates', 'Accessibility Guide', 'Team Workshops'],
+      nextId: 'saas-dashboard',
+      nextTitle: 'SaaS Dashboard System',
+    },
+
+    'saas-dashboard': {
+      title: 'SaaS Dashboard System',
+      titleItalic: 'Dashboard',
+      subtitle: 'Product strategy and UI architecture for a B2B analytics platform serving 10k+ users — from concept to shipped product.',
+      tag: 'Product Design',
+      tagColor: '#2196f3',
+      year: '2023',
+      role: 'Product Designer',
+      duration: '20 Weeks',
+      platform: 'Web (Desktop first)',
+      tools: ['Figma', 'FigJam', 'Notion', 'Mixpanel'],
+      heroBg: 'linear-gradient(135deg, #e3f2fd 0%, #90caf9 50%, #2196f3 100%)',
+      heroSvgColor: '#2196f3',
+      overview: 'DataLens, a B2B analytics startup, needed to rebuild their core dashboard product. The v1 tool had poor data density, limited customisation, and a confusing onboarding — resulting in a 34% monthly churn rate among new users.',
+      overview2: 'I joined as the lead product designer to redesign the dashboard experience: information architecture, widget system, personalisation, and a brand-new onboarding flow that cut time-to-value from 4 days to 6 hours.',
+      challenge: 'Data-heavy products are uniquely hard — users need density without overwhelm. The v1 had no widget customisation, so every user saw the same rigid layout regardless of their role. Power users were frustrated. New users were lost.',
+      process: [
+        { n:'01', title:'Stakeholder Alignment', body:'Ran a 3-day product strategy workshop with CEO, CTO, and CS team. Mapped business goals to user needs. Defined the "north star" metric: time-to-first-insight.' },
+        { n:'02', title:'User Research', body:'Interviewed 24 existing customers across 3 user tiers (admin, analyst, viewer). Ran session recordings analysis. Identified 12 critical unmet needs.' },
+        { n:'03', title:'Information Architecture', body:'Redesigned the entire IA. Created flexible dashboard "spaces" with role-based defaults. Introduced a widget marketplace with 40+ chart types.' },
+        { n:'04', title:'Design System', body:'Built a data visualisation design system: colour-safe palettes, accessible chart patterns, loading states, empty states, and error states for every widget type.' },
+        { n:'05', title:'Onboarding & Growth', body:'Designed a progressive onboarding using "jobs to be done" framework. Created templates for 6 industries. First-run experience reduces setup from 4 days to 6 hours.' },
+      ],
+      insights: [
+        'Admins and analysts need completely different default views',
+        'Empty state design is critical — it\'s the first thing new users see',
+        'Colour-blind safe palettes were non-negotiable for enterprise',
+        'Keyboard shortcuts adopted by 78% of power users',
+        'Industry templates drove 3x faster activation',
+        'Drill-down interactions were the most-requested feature',
+      ],
+      stats: [
+        { num: '34%→11%', label: 'Monthly Churn' },
+        { num: '6hrs', label: 'Time to First Insight' },
+        { num: '40+', label: 'Widget Types' },
+        { num: '10k+', label: 'Active Users' },
+      ],
+      quote: { text: '"The redesign didn\'t just look better — it fundamentally changed how our customers think about their data. Retention went up in the first week."', author: 'CEO, DataLens' },
+      palette: ['#2196F3','#64B5F6','#BBDEFB','#0D47A1','#E3F2FD'],
+      deliverables: ['Product Strategy', 'User Research Report', 'IA Map', 'Widget System', 'Design System', 'Onboarding Flow', 'Templates Library', 'Prototype'],
+      nextId: 'elearning-app',
+      nextTitle: 'E-Learning Mobile App',
+    },
+
+    'elearning-app': {
+      title: 'E-Learning Mobile App',
+      titleItalic: 'App',
+      subtitle: 'User research, wireframes, and high-fidelity prototype for an interactive mobile learning experience built around habit formation.',
+      tag: 'UX Design',
+      tagColor: '#f39c12',
+      year: '2023',
+      role: 'UX Researcher & Designer',
+      duration: '10 Weeks',
+      platform: 'iOS',
+      tools: ['Figma', 'Maze', 'Miro', 'Notion'],
+      heroBg: 'linear-gradient(135deg, #fffde7 0%, #ffe082 50%, #f39c12 100%)',
+      heroSvgColor: '#f39c12',
+      overview: 'LearnFlow wanted to build a mobile app to help professionals learn new skills in 10-minute daily sessions. The challenge: make learning feel like a habit, not homework. They came with a product vision but no UX research or validated design.',
+      overview2: 'Starting from zero, I conducted the research, defined the product principles, designed the full UX — and validated the prototype with target users before a single line of code was written.',
+      challenge: 'Existing e-learning apps suffer from high abandonment (78% of users stop within 2 weeks). The root cause: learning feels like a chore, not a reward. The design needed to borrow from behavioural psychology — streaks, micro-rewards, social accountability — without feeling gamified or childish.',
+      process: [
+        { n:'01', title:'Competitive Analysis', body:'Analysed 8 e-learning apps (Duolingo, Headway, Blinkist, Coursera mobile). Mapped feature sets, engagement mechanics, and UX patterns. Identified white space in "professional skill building".' },
+        { n:'02', title:'User Research', body:'12 in-depth interviews with target users (professionals aged 25-40). 3 key insights emerged: time scarcity, fear of falling behind, and desire for social proof.' },
+        { n:'03', title:'Concept & Flow', body:'Defined core product pillars: Daily streaks, bite-sized lessons (7-12 min), peer challenges, and a "learning path" system. Mapped 8 core flows with decision trees.' },
+        { n:'04', title:'Wireframes', body:'100+ lo-fi wireframes. Tested 3 navigation structures with card sorting. The bottom tab bar with "Today" as the default landed best with users.' },
+        { n:'05', title:'Hi-Fi & Prototype', body:'Designed 80+ hi-fi screens. Built a fully interactive prototype in Figma with micro-animations. Conducted 2 rounds of usability testing with 6 users each.' },
+      ],
+      insights: [
+        '"Today" view as homepage — users don\'t want to think',
+        'Progress bar visible at all times increases completion by 34%',
+        'Peer challenges drive 2x re-engagement vs solo learning',
+        'Lesson preview (topic + time) reduces bounce by 28%',
+        'Celebratory micro-animations were surprisingly impactful',
+        'Offline mode was a dealbreaker for commuter users',
+      ],
+      stats: [
+        { num: '91%', label: 'Prototype Task Success' },
+        { num: '4.7/5', label: 'User Satisfaction Score' },
+        { num: '80+', label: 'Hi-Fi Screens' },
+        { num: '2x', label: 'Re-engagement vs solo' },
+      ],
+      quote: { text: '"Priya gave us clarity where we had chaos. The research uncovered things we\'d never have found ourselves, and the prototype felt like a real product from day one."', author: 'Co-founder, LearnFlow' },
+      palette: ['#F39C12','#F7BF4A','#FDE9B5','#7D4E00','#FFFDE7'],
+      deliverables: ['Competitive Analysis', 'Research Report', 'User Personas', 'Flow Diagrams', 'Wireframes', 'UI Design', 'Interactive Prototype', 'Usability Report'],
+      nextId: 'finance-app',
+      nextTitle: 'Finance App Redesign',
+    },
+  };
+
+  /* ────────────────────────────────────────────
+     RENDER
+  ──────────────────────────────────────────── */
+  const params = new URLSearchParams(location.search);
+  const id     = params.get('id') || 'finance-app';
+  const p      = PROJECTS[id] || PROJECTS['finance-app'];
+  document.title = `${p.title} — Priya`;
+
+  function svgIcon(color) {
+    return `<svg viewBox="0 0 80 60" fill="none">
+      <rect x="8" y="8" width="64" height="44" rx="8" stroke="${color}" stroke-width="1.5"/>
+      <line x1="8" y1="20" x2="72" y2="20" stroke="${color}" stroke-width="1.5"/>
+      <circle cx="16" cy="14" r="2.5" fill="${color}"/>
+      <circle cx="23" cy="14" r="2.5" fill="${color}" opacity=".5"/>
+      <rect x="16" y="28" width="28" height="4" rx="2" fill="${color}" opacity=".4"/>
+      <rect x="16" y="36" width="40" height="4" rx="2" fill="${color}" opacity=".2"/>
+      <circle cx="60" cy="44" r="8" fill="${color}" opacity=".15"/>
+      <path d="M56 44 L60 48 L66 40" stroke="${color}" stroke-width="2" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  const main = document.getElementById('main');
+  main.innerHTML = `
+
+  <!-- ── HERO ── -->
+  <section class="cs-hero">
+    <div class="cs-hero-bg" style="background:${p.heroBg}"></div>
+    <div class="container">
+      <div class="fade">
+        <span class="cs-tag" style="background:${p.tagColor}22;color:${p.tagColor};border:1px solid ${p.tagColor}33">
+          ${p.tag}
+        </span>
+        <h1 class="cs-title">${p.title.replace(p.titleItalic,`<em>${p.titleItalic}</em>`)}</h1>
+        <p class="cs-subtitle">${p.subtitle}</p>
+        <div class="cs-meta-row">
+          <div class="cs-meta-item">
+            <span class="cs-meta-label">Role</span>
+            <span class="cs-meta-val">${p.role}</span>
+          </div>
+          <div class="cs-meta-item">
+            <span class="cs-meta-label">Duration</span>
+            <span class="cs-meta-val">${p.duration}</span>
+          </div>
+          <div class="cs-meta-item">
+            <span class="cs-meta-label">Platform</span>
+            <span class="cs-meta-val">${p.platform}</span>
+          </div>
+          <div class="cs-meta-item">
+            <span class="cs-meta-label">Year</span>
+            <span class="cs-meta-val">${p.year}</span>
+          </div>
+          <div class="cs-meta-item">
+            <span class="cs-meta-label">Tools</span>
+            <span class="cs-meta-val">${p.tools.join(' · ')}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── OVERVIEW ── -->
+  <section class="cs-section">
+    <div class="container">
+      <div class="two-col">
+        <div class="fade">
+          <span class="cs-section-label">Overview</span>
+          <h2 class="cs-section-title">The Challenge</h2>
+          <p class="cs-body">${p.overview}</p>
+          <p class="cs-body">${p.overview2}</p>
+        </div>
+        <div class="fade">
+          <div class="mockup-frame">${svgIcon(p.tagColor)}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CHALLENGE ── -->
+  <section class="cs-section alt-bg">
+    <div class="container">
+      <div class="fade">
+        <span class="cs-section-label">Problem</span>
+        <h2 class="cs-section-title">What Was Broken</h2>
+        <p class="cs-body" style="max-width:800px">${p.challenge}</p>
+      </div>
+      <div class="quote-block fade">
+        <p class="quote-text">${p.quote.text}</p>
+        <p class="quote-author">— ${p.quote.author}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PROCESS ── -->
+  <section class="cs-section">
+    <div class="container">
+      <div class="fade">
+        <span class="cs-section-label">Process</span>
+        <h2 class="cs-section-title">How I Worked</h2>
+      </div>
+      <div class="two-col" style="margin-top:0; align-items:start">
+        <div class="process-list fade">
+          ${p.process.map(s => `
+          <div class="process-item">
+            <span class="p-num">${s.n}</span>
+            <div>
+              <p class="p-title">${s.title}</p>
+              <p class="p-body">${s.body}</p>
+            </div>
+          </div>`).join('')}
+        </div>
+        <div class="fade" style="display:flex;flex-direction:column;gap:20px;padding-top:16px">
+          <div class="mockup-frame" style="aspect-ratio:4/3">${svgIcon(p.tagColor)}</div>
+          <div class="mockup-frame" style="aspect-ratio:4/3;opacity:.7">${svgIcon(p.tagColor)}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── INSIGHTS ── -->
+  <section class="cs-section alt-bg">
+    <div class="container">
+      <div class="fade">
+        <span class="cs-section-label">Research Insights</span>
+        <h2 class="cs-section-title">Key Findings</h2>
+        <p class="cs-body">Key insights that shaped every design decision:</p>
+        <div class="insight-grid">
+          ${p.insights.map(ins => `
+          <div class="insight-chip">
+            <span class="dot"></span>${ins}
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── RESULTS ── -->
+  <section class="cs-section">
+    <div class="container">
+      <div class="fade">
+        <span class="cs-section-label">Outcomes</span>
+        <h2 class="cs-section-title">The Results</h2>
+      </div>
+      <div class="three-col" style="margin-top:0">
+        ${p.stats.map(s => `
+        <div class="stat-card fade">
+          <span class="stat-big">${s.num}</span>
+          <span class="stat-label">${s.label}</span>
+        </div>`).join('')}
+      </div>
+    </div>
+  </section>
+
+  <!-- ── VISUAL ── -->
+  <section class="cs-section alt-bg">
+    <div class="container">
+      <div class="two-col">
+        <div class="fade">
+          <span class="cs-section-label">Visual Design</span>
+          <h2 class="cs-section-title">Design Language</h2>
+          <p class="cs-body">Colour palette and visual foundations used across the project:</p>
+          <div class="palette-row">
+            ${p.palette.map(c => `<div class="swatch" style="background:${c}"><span>${c}</span></div>`).join('')}
+          </div>
+          <div style="margin-top:32px">
+            <span class="cs-section-label" style="margin-bottom:8px">Deliverables</span>
+            <div class="tag-row">
+              ${p.deliverables.map(d => `<span class="tag">${d}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+        <div class="fade" style="display:flex;flex-direction:column;gap:16px">
+          <div class="mockup-frame">${svgIcon(p.tagColor)}</div>
+          <div style="display:flex;gap:16px">
+            <div class="mockup-mobile">${svgIcon(p.tagColor)}</div>
+            <div class="mockup-mobile" style="opacity:.6">${svgIcon(p.tagColor)}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── NEXT PROJECT ── -->
+  <section class="next-section">
+    <div class="container">
+      <p class="next-label fade">Next Project</p>
+      <h2 class="next-title fade">${PROJECTS[p.nextId].title}</h2>
+      <a href="project.html?id=${p.nextId}" class="next-btn fade" id="nextBtn">
+        View Case Study
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+      </a>
+    </div>
+  </section>
+  `;
+
+  /* ────────────────────────────────────────────
+     INTERACTIONS
+  ──────────────────────────────────────────── */
+
+  // Page enter animation
+  const cover = document.getElementById('pageCover');
+  setTimeout(() => cover.classList.add('gone'), 50);
+
+  // Theme
+  const html  = document.documentElement;
+  const tBtn  = document.getElementById('themeToggle');
+  const thIco = document.getElementById('thIcon');
+  const saved = localStorage.getItem('pf-theme-3') || 'light';
+  html.setAttribute('data-theme', saved);
+  thIco.textContent = saved === 'dark' ? '☽' : '☀';
+  tBtn.addEventListener('click', () => {
+    const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('pf-theme-3', next);
+    thIco.textContent = next === 'dark' ? '☽' : '☀';
+  });
+
+  // Page-exit transition for navigation links
+  function navigateWithCover(href) {
+    cover.classList.remove('gone');
+    cover.style.transformOrigin = 'left';
+    cover.style.transform = 'scaleX(1)';
+    setTimeout(() => { window.location.href = href; }, 550);
+  }
+
+  document.getElementById('backBtn').addEventListener('click', e => {
+    e.preventDefault();
+    navigateWithCover('index.html#work');
+  });
+
+  document.getElementById('nextBtn')?.addEventListener('click', e => {
+    e.preventDefault();
+    navigateWithCover(e.currentTarget.href);
+  });
+
+  // Fade-in on scroll
+  const fades = document.querySelectorAll('.fade');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('in'), i * 60);
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  fades.forEach(el => obs.observe(el));
+
+  // Custom cursor
+  const cur = document.getElementById('cursor');
+  const dot = document.getElementById('cursorDot');
+  let mx = -100, my = -100, cx = -100, cy = -100;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+  });
+  (function loop() {
+    cx += (mx - cx) * 0.12; cy += (my - cy) * 0.12;
+    cur.style.left = cx + 'px'; cur.style.top = cy + 'px';
+    requestAnimationFrame(loop);
+  })();
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => cur.classList.add('hov'));
+    el.addEventListener('mouseleave', () => cur.classList.remove('hov'));
+  });
+
+  // Smooth scroll on all internal anchors
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const el = document.querySelector(a.getAttribute('href'));
+      if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth' }); }
+    });
+  });
+  </script>
+</body>
+</html>
